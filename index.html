@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Just one question</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, #ffeef6, #ffd6e7);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+      padding: 16px;
+    }
+
+    .card {
+      width: min(720px, 92vw);
+      padding: 28px 22px;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(10px);
+      border-radius: 22px;
+      text-align: center;
+      box-shadow: 0 18px 60px rgba(0,0,0,.15);
+    }
+
+    h1 {
+      font-size: clamp(26px, 4vw, 42px);
+      margin-bottom: 24px;
+    }
+
+    .button-zone {
+      position: relative;
+      width: min(520px, 92%);
+      height: 160px;
+      margin: 0 auto;
+      touch-action: none;
+    }
+
+    button {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 16px 26px;
+      font-size: 18px;
+      font-weight: 800;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0,0,0,.14);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .15s ease, background .15s ease;
+    }
+
+    #yesBtn {
+      left: 18%;
+      background: #ff3b7a;
+      color: #fff;
+    }
+
+    #noBtn {
+      left: 62%;
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .result {
+      display: none;
+      margin-top: 24px;
+      animation: pop .35s ease;
+    }
+
+    @keyframes pop {
+      from { transform: scale(.96); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="confetti"></canvas>
+
+  <main class="card">
+    <h1 id="question">Deshna, will you be my Valentine?</h1>
+
+    <div class="button-zone" id="zone">
+      <button id="yesBtn">Yes</button>
+      <button id="noBtn">No</button>
+    </div>
+
+    <div class="result" id="result">
+      <h1>YAY 🎉</h1>
+      <p>Good choice. Very good choice.</p>
+    </div>
+  </main>
+
+  <script>
+    const questions = [
+      "Are you sure? Think about it once more 😌",
+      "Still no? What if I promise good vibes and dessert?",
+      "Okay but… this could actually be fun 👀",
+      "Last chance. Saying yes feels right 😏"
+    ];
+
+    let noCount = 0;
+    let yesScale = 1;
+
+    const questionEl = document.getElementById("question");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const zone = document.getElementById("zone");
+    const result = document.getElementById("result");
+    const canvas = document.getElementById("confetti");
+
+    const confetti = window.confetti.create(canvas, { resize: true });
+
+    function growYes() {
+      yesScale = Math.min(2.3, yesScale + 0.12);
+      yesBtn.style.transform = `translateY(-50%) scale(${yesScale})`;
+    }
+
+    noBtn.addEventListener("click", e => {
+      e.preventDefault();
+
+      if (noCount < questions.length) {
+        questionEl.innerText = questions[noCount];
+      }
+
+      growYes();
+
+      const z = zone.getBoundingClientRect();
+      const b = noBtn.getBoundingClientRect();
+
+      noBtn.style.left = Math.random() * (z.width - b.width) + "px";
+      noBtn.style.top = Math.random() * (z.height - b.height) + "px";
+      noBtn.style.transform = "none";
+
+      noCount++;
+    });
+
+    yesBtn.addEventListener("click", () => {
+      zone.style.display = "none";
+      questionEl.style.display = "none";
+      result.style.display = "block";
+
+      const end = Date.now() + 1600;
+      (function frame() {
+        confetti({
+          particleCount: 14,
+          spread: 90,
+          startVelocity: 45,
+          origin: { x: Math.random(), y: Math.random() * 0.4 }
+        });
+        if (Date.now() < end) requestAnimationFrame(frame);
+      })();
+    });
+  </script>
+</body>
+</html>
+
